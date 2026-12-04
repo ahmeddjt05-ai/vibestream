@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VibeStream — VibeCore</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #fafafa;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #0095f6;
+      --accent-2: #833ab4;
+    }
+    body.dark {
+      --bg: #0b0f17;
+      --surface: #121826;
+      --card: #161d2e;
+      --text: #f9fafb;
+      --muted: #9ca3af;
+      --border: #263042;
+      --accent: #38bdf8;
+      --accent-2: #c084fc;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 70px; transition: background 0.2s, color 0.2s; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px; background: var(--bg); border-bottom: 1px solid var(--border);
+    }
+    .brand { font-weight: 800; font-size: 1.2rem; letter-spacing: -0.3px; }
+    .brand span { color: var(--accent-2); font-size: 0.75rem; margin-right: 6px; }
+    .btn {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 999px; font-size: 0.82rem; cursor: pointer;
+    }
+    .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .stories {
+      display: flex; gap: 14px; overflow-x: auto; padding: 14px 16px;
+      border-bottom: 1px solid var(--border); background: var(--surface);
+    }
+    .story { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 68px; cursor: pointer; }
+    .ring {
+      width: 62px; height: 62px; border-radius: 50%; padding: 2.5px;
+      background: linear-gradient(45deg, #f59e0b, #ec4899, #8b5cf6);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .ring-inner {
+      width: 100%; height: 100%; border-radius: 50%; background: var(--card);
+      display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9rem;
+    }
+    .story small { font-size: 0.72rem; color: var(--muted); }
+    .container { max-width: 540px; margin: 0 auto; }
+    .tab-view { display: none; }
+    .tab-view.active { display: block; }
+    .post { border-bottom: 1px solid var(--border); padding: 14px 0; }
+    .post-head { display: flex; align-items: center; justify-content: space-between; padding: 0 16px 10px; }
+    .user-info { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 0.92rem; }
+    .avatar {
+      width: 34px; height: 34px; border-radius: 50%; background: var(--surface);
+      border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700;
+    }
+    .media-box {
+      width: 100%; aspect-ratio: 4/4; background: var(--surface);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 8px; padding: 24px; text-align: center; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    }
+    .actions { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px 4px; font-size: 0.9rem; }
+    .actions-left { display: flex; gap: 14px; }
+    .icon-btn { background: none; border: none; color: var(--text); font-size: 1.15rem; cursor: pointer; }
+    .caption { padding: 4px 16px; font-size: 0.9rem; line-height: 1.5; }
+    .muted { color: var(--muted); font-size: 0.82rem; }
+    .card { margin: 14px 16px; padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
+    .msg-row { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .bubble { max-width: 80%; padding: 9px 12px; border-radius: 14px; font-size: 0.88rem; }
+    .bubble.other { background: var(--surface); align-self: flex-start; border: 1px solid var(--border); }
+    .bubble.me { background: var(--accent); color: #fff; align-self: flex-end; }
+    .chat-form { display: flex; gap: 8px; margin-top: 12px; }
+    input[type="text"] {
+      flex: 1; padding: 9px 12px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 0.88rem; outline: none;
+    }
+    nav.bottom {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 56px;
+      background: var(--bg); border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; align-items: center; z-index: 20;
+    }
+    nav.bottom button {
+      background: none; border: none; color: var(--muted); font-size: 0.8rem;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer;
+    }
+    nav.bottom button.active { color: var(--text); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">VibeStream <span>VibeCore</span></div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn" id="dirBtn" onclick="toggleDir()">RTL / LTR</button>
+      <button class="btn" id="themeBtn" onclick="toggleTheme()">ليلي</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <section id="tab-home" class="tab-view active">
+      <div class="stories" id="storiesBar"></div>
+      <div id="feedList"></div>
+    </section>
+
+    <section id="tab-reels" class="tab-view">
+      <div class="card">
+        <h3>VibeReels</h3>
+        <p class="muted" style="margin-top:4px;">مقاطع سريعة عمودية — اضغط تشغيل أو تبديل المقطع</p>
+        <div class="media-box" style="margin-top:12px; border-radius:10px; border:1px solid var(--border);">
+          <strong id="reelTitle">مقطع #1: جولة سريعة في VibeStream</strong>
+          <p class="muted" id="reelStatus">الحالة: متوقف مؤقتاً</p>
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <button class="btn primary" onclick="toggleReel()">تشغيل / إيقاف</button>
+            <button class="btn" onclick="nextReel()">المقطع التالي</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-chat" class="tab-view">
+      <div class="card">
+        <h3>الرسائل المباشرة</h3>
+        <p class="muted">محادثة نشطة مع @sara_dev</p>
+        <div class="msg-row" id="chatMessages">
+          <div class="bubble other">أهلاً! هل جرّبت رفع الملف على GitHub Pages؟</div>
+          <div class="bubble me">نعم، بدأت الآن بخطوات النشر.</div>
+        </div>
+        <form class="chat-form" onsubmit="sendMessage(event)">
+          <input type="text" id="msgInput" placeholder="اكتب رسالة..." required />
+          <button type="submit" class="btn primary">إرسال</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="tab-profile" class="tab-view">
+      <div class="card">
+        <div style="display:flex; align-items:center; justify-content:space-between;">
+          <div>
+            <h3>@vibecore_user ✓</h3>
+            <p class="muted">حساب موثّق ضمن منظومة VibeCore</p>
+          </div>
+          <div class="avatar" style="width:52px; height:52px;">VS</div>
+        </div>
+        <div style="display:flex; gap:20px; margin-top:14px; font-size:0.88rem;">
+          <div><strong>12</strong> <span class="muted">منشور</span></div>
+          <div><strong>1.4K</strong> <span class="muted">متابِع</span></div>
+          <div><strong>210</strong> <span class="muted">متابَع</span></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="bottom">
+    <button class="active" data-tab="home" onclick="switchTab('home', this)"><span>🏠</span><span>الرئيسية</span></button>
+    <button data-tab="reels" onclick="switchTab('reels', this)"><span>🎬</span><span>ريلز</span></button>
+    <button data-tab="chat" onclick="switchTab('chat', this)"><span>💬</span><span>الرسائل</span></button>
+    <button data-tab="profile" onclick="switchTab('profile', this)"><span>👤</span><span>حسابي</span></button>
+  </nav>
+
+  <script>
+    const stories = [
+      { name: "قصتك", init: "+" },
+      { name: "سارة", init: "س" },
+      { name: "كريم", init: "ك" },
+      { name: "ليلى", init: "ل" },
+      { name: "طارق", init: "ط" }
+    ];
+    const posts = [
+      { id: 1, user: "vibecore_official", badge: "✓", title: "إطلاق نواة VibeStream", text: "واجهة سريعة وسلسة مع دعم الوضع النهاري والليلي.", likes: 128, liked: false },
+      { id: 2, user: "design_notes", badge: "", title: "تجربة التصفح على الهاتف", text: "تصميم متجاوب يناسب شاشات الهواتف والتنقل السريع بين الأقسام.", likes: 84, liked: false }
+    ];
+    const reels = [
+      "مقطع #1: جولة سريعة في VibeStream",
+      "مقطع #2: التبديل الفوري بين الوضع النهاري والليلي",
+      "مقطع #3: الرسائل الفورية والملف الشخصي"
+    ];
+    let reelIndex = 0;
+    let reelPlaying = false;
+
+    function renderStories() {
+      const bar = document.getElementById("storiesBar");
+      bar.innerHTML = stories.map(s => `
+        <div class="story" onclick="alert('عرض قصة: ${s.name}')">
+          <div class="ring"><div class="ring-inner">${s.init}</div></div>
+          <small>${s.name}</small>
+        </div>
+      `).join("");
+    }
+
+    function renderFeed() {
+      const list = document.getElementById("feedList");
+      list.innerHTML = posts.map(p => `
+        <article class="post">
+          <div class="post-head">
+            <div class="user-info">
+              <div class="avatar">${p.user[0].toUpperCase()}</div>
+              <span>${p.user} ${p.badge}</span>
+            </div>
+            <span class="muted">منذ قليل</span>
+          </div>
+          <div class="media-box">
+            <strong>${p.title}</strong>
+            <span class="muted">معاينة محتوى المنشور</span>
+          </div>
+          <div class="actions">
+            <div class="actions-left">
+              <button class="icon-btn" onclick="toggleLike(${p.id})">${p.liked ? "❤️" : "🤍"}</button>
+              <button class="icon-btn" onclick="switchTab('chat', document.querySelector('[data-tab=chat]'))">💬</button>
+            </div>
+            <span class="muted" id="likes-${p.id}">${p.likes} إعجاب</span>
+          </div>
+          <div class="caption"><strong>${p.user}</strong> ${p.text}</div>
+        </article>
+      `).join("");
+    }
+
+    function toggleLike(id) {
+      const post = posts.find(x => x.id === id);
+      if (!post) return;
+      post.liked = !post.liked;
+      post.likes += post.liked ? 1 : -1;
+      renderFeed();
+    }
+
+    function switchTab(tabName, btn) {
+      document.querySelectorAll(".tab-view").forEach(v => v.classList.remove("active"));
+      document.getElementById("tab-" + tabName).classList.add("active");
+      document.querySelectorAll("nav.bottom button").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle("dark");
+      const isDark = document.body.classList.contains("dark");
+      document.getElementById("themeBtn").textContent = isDark ? "نهاري" : "ليلي";
+    }
+
+    function toggleDir() {
+      const current = document.documentElement.dir;
+      document.documentElement.dir = current === "rtl" ? "ltr" : "rtl";
+    }
+
+    function toggleReel() {
+      reelPlaying = !reelPlaying;
+      document.getElementById("reelStatus").textContent = reelPlaying ? "الحالة: قيد التشغيل ▶" : "الحالة: متوقف مؤقتاً ⏸";
+    }
+
+    function nextReel() {
+      reelIndex = (reelIndex + 1) % reels.length;
+      document.getElementById("reelTitle").textContent = reels[reelIndex];
+    }
+
+    function sendMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById("msgInput");
+      const val = input.value.trim();
+      if (!val) return;
+      const box = document.getElementById("chatMessages");
+      const div = document.createElement("div");
+      div.className = "bubble me";
+      div.textContent = val;
+      box.appendChild(div);
+      input.value = "";
+      box.scrollTop = box.scrollHeight;
+    }
+
+    renderStories();
+    renderFeed();
+  </script>
+</body>
+</html>
